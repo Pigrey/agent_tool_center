@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip show:*)",
+      "Bash(pip list:*)",
+      "Bash(pip install:*)",
+      "Bash(chmod +x app.sh)",
+      "Bash(./app.sh calculator:*)",
+      "WebSearch",
+      "Bash(python -c \"from mcp.server.fastmcp import FastMCP; help\\(FastMCP.__init__\\)\")",
+      "Bash(pkill -f \"calculator_mcp\")",
+      "Bash(pkill -f \"server.py\")",
+      "Bash(timeout 5 python -m ies.agent.tool.center.service.calculator_mcp.server)",
+      "Bash(python -c \":*)",
+      "Bash(curl -s -v http://localhost:3000/ies_agent_tool/mcp)",
+      "Bash(curl -s -v http://localhost:3000/mcp)",
+      "Bash(pkill -f \"streamable_http\")",
+      "Bash(curl -s http://localhost:3000/mcp -X POST -H \"Content-Type: application/json\" -H \"Accept: application/json, text/event-stream\" -d '{\"\"jsonrpc\"\":\"\"2.0\"\",\"\"id\"\":1,\"\"method\"\":\"\"initialize\"\",\"\"params\"\":{\"\"protocolVersion\"\":\"\"2024-11-05\"\",\"\"capabilities\"\":{},\"\"clientInfo\"\":{\"\"name\"\":\"\"test\"\",\"\"version\"\":\"\"1.0\"\"}}}')",
+      "Bash(curl -s http://localhost:3000/mcp -X POST -H \"Content-Type: application/json\" -H \"Accept: application/json, text/event-stream\" -H \"mcp-session-id: test-session\" -d '{\"\"jsonrpc\"\":\"\"2.0\"\",\"\"id\"\":2,\"\"method\"\":\"\"tools/list\"\",\"\"params\"\":{}}')",
+      "Bash(python:*)",
+      "Bash(pkill -f \"calculator\")",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git config:*)",
+      "Bash(git commit:*)"
+    ]
+  }
+}
