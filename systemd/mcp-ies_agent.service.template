@@ -1,0 +1,21 @@
+# MCP IES Agent Service
+[Unit]
+Description=MCP IES Agent Service
+After=network.target
+
+[Service]
+Type=simple
+User=%USER%
+Group=%GROUP%
+WorkingDirectory=%SCRIPT_DIR%
+Environment="PATH=/usr/bin:/usr/local/bin:%VENV_PATH%"
+Environment="PYTHONPATH=%SCRIPT_DIR%"
+Environment="MCP_PORT=3000"
+ExecStart=%VENV_PYTHON% -c "from server import mcp; import uvicorn; app = mcp.streamable_http_app(); uvicorn.run(app, host='0.0.0.0', port=3000, log_level='info')"
+Restart=always
+RestartSec=5
+StandardOutput=append:%SCRIPT_DIR%/logs/ies_agent.systemd.log
+StandardError=append:%SCRIPT_DIR%/logs/ies_agent.systemd.err.log
+
+[Install]
+WantedBy=multi-user.target

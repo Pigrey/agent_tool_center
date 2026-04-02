@@ -34,5 +34,19 @@ def echo(message: str) -> str:
 
 
 if __name__ == "__main__":
-    # 启动 MCP 服务器
-    mcp.run()
+    import uvicorn
+    import os
+    import sys
+    
+    # 从环境变量读取端口，支持命令行参数和默认值
+    port = int(os.environ.get("MCP_PORT", sys.argv[1] if len(sys.argv) > 1 else 3000))
+    host = os.environ.get("MCP_HOST", "0.0.0.0")
+    
+    print(f"启动 MCP Server (HTTP 模式) - {host}:{port}")
+    print(f"服务名称：ies_agent_tool")
+    print(f"按 Ctrl+C 停止服务")
+    print("-" * 50)
+    
+    # 启动 MCP 服务器（HTTP 模式，用于调试）
+    app = mcp.streamable_http_app()
+    uvicorn.run(app, host=host, port=port, log_level="info")

@@ -30,6 +30,8 @@ activate_venv() {
         # Windows Git Bash
         source "${SCRIPT_DIR}/venv/Scripts/activate"
     fi
+    # 添加项目根目录到 PYTHONPATH，使 ies 模块可被导入
+    export PYTHONPATH="${SCRIPT_DIR}:${PYTHONPATH}"
 }
 
 start_service() {
@@ -42,7 +44,8 @@ start_service() {
     # 检查是否已在运行
     if [ -f "${pid_file}" ]; then
         local pid=$(cat "${pid_file}")
-        if ps -p $pid > /dev/null 2>&1; then
+        # Windows Git Bash 兼容：ps -W 检查 Windows 进程
+        if ps -p $pid > /dev/null 2>&1 || ps -W | grep -q "^ *$pid"; then
             echo "${name} MCP Server 已在运行 (PID: ${pid}, 端口：${port})"
             return 0
         fi
@@ -54,6 +57,7 @@ start_service() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] 启动 ${name} MCP Server (端口：${port})..." >> "${log_file}"
 
     cd "${SCRIPT_DIR}"
+    # Windows 兼容：使用 pythonw 避免弹出控制台窗口（可选）
     python -c "
 from ${module} import mcp
 import uvicorn
