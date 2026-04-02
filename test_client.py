@@ -7,11 +7,24 @@ MCP Client - 用于测试通过域名访问的 MCP 服务连通性
 
     # 域名测试 (部署后)
     python test_client.py --host kwesit.huawei.cn --port 443 --secure
+
+Windows 用户注意:
+    PowerShell: python test_client.py --host localhost --port 3000
+    CMD:        python test_client.py --host localhost --port 3000
 """
 
 import asyncio
 import argparse
-import httpx
+import sys
+
+# 检查依赖
+try:
+    import httpx
+except ImportError:
+    print("错误：缺少 httpx 依赖")
+    print("请运行：pip install httpx")
+    sys.exit(1)
+
 from typing import Optional
 
 
@@ -185,20 +198,81 @@ async def test_connection(host: str, port: int, secure: bool = False, path: str 
     except httpx.ConnectError as e:
         print(f"✗ 连接失败：无法连接到服务器")
         print(f"   错误：{e}")
+        print()
+        print("可能的原因:")
+        print("  1. MCP 服务未启动")
+        print("  2. 端口号不正确")
+        print("  3. 防火墙阻止连接")
+        print("  4. Windows: 检查是否允许 Python 通过防火墙")
+        return False
+    except httpx.ReadTimeout as e:
+        print(f"✗ 请求超时")
+        print(f"   错误：{e}")
+        print()
+        print("可能的原因:")
+        print("  1. 服务器响应太慢")
+        print("  2. 网络连接不稳定")
+        return False
+    except httpx.HTTPStatusError as e:
+        print(f"✗ HTTP 错误：{e.response.status_code}")
+        print(f"   错误：{e}")
         return False
     except Exception as e:
-        print(f"✗ 测试失败：{e}")
+        print(f"✗ 测试失败：{type(e).__name__}: {e}")
+        import traceback
+        print()
+        print("详细错误信息:")
+        traceback.print_exc()
         return False
     finally:
         await client.close()
 
 
-async def main():
+def main_sync():
+    """同步主函数（Windows 兼容）"""
     parser = argparse.ArgumentParser(description="MCP 服务连通性测试客户端")
     parser.add_argument("--host", default="localhost", help="MCP 服务主机名")
     parser.add_argument("--port", type=int, default=3000, help="MCP 服务端口")
     parser.add_argument("--secure", action="store_true", help="使用 HTTPS 连接")
     parser.add_argument("--path", default="/mcp", help="MCP 服务路径")
+    parser.add_argument("--simple", action="store_true", help="简单模式（仅测试连接）")
+
+    args = parser.parse_args()
+
+    print("=" * 50)
+    print("MCP 服务连通性测试客户端")
+    print(f"目标：{args.host}:{args.port}")
+    print(f"路径：{args.path}")
+    print("=" * 50)
+    print()
+
+    # Windows 兼容：使用 asyncio.run()
+    try:
+        asyncio.run(test_connection(args.host, args.port, args.secure, args.path))
+    except RuntimeError as e:
+        # 处理 Windows 上的 asyncio 事件循环问题
+        if "asyncio" in str(e).lower() or "event loop" in str(e).lower():
+            print("注意：检测到 asyncio 事件循环问题")
+            print("尝试使用兼容模式...")
+            import nest_asyncio
+            try:
+                nest_asyncio.apply()
+                asyncio.run(test_connection(args.host, args.port, args.secure, args.path))
+            except ImportError:
+                print("请安装 nest_asyncio: pip install nest_asyncio")
+                sys.exit(1)
+        else:
+            raise
+
+
+async def main():
+    """异步主函数"""
+    parser = argparse.ArgumentParser(description="MCP 服务连通性测试客户端")
+    parser.add_argument("--host", default="localhost", help="MCP 服务主机名")
+    parser.add_argument("--port", type=int, default=3000, help="MCP 服务端口")
+    parser.add_argument("--secure", action="store_true", help="使用 HTTPS 连接")
+    parser.add_argument("--path", default="/mcp", help="MCP 服务路径")
+    parser.add_argument("--simple", action="store_true", help="简单模式（仅测试连接）")
 
     args = parser.parse_args()
 
@@ -213,4 +287,5 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    # Windows 兼容：使用同步包装器
+    main_sync()
