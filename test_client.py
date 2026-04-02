@@ -72,8 +72,7 @@ class MCPClient:
                 return data.get("result", {})
             else:
                 print("   警告：响应中没有 data: 行")
-            data = json.loads(data_line[5:])
-            return data.get("result", {})
+                return {}
         return {}
 
     async def list_tools(self) -> list:
