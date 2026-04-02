@@ -39,7 +39,17 @@ if __name__ == "__main__":
     import sys
     
     # 从环境变量读取端口，支持命令行参数和默认值
-    port = int(os.environ.get("MCP_PORT", sys.argv[1] if len(sys.argv) > 1 else 3000))
+    # Windows 兼容：安全地获取命令行参数
+    port = int(os.environ.get("MCP_PORT", 3000))  # 默认从环境变量读取
+    
+    # 如果环境变量未设置，尝试从命令行参数读取
+    if "MCP_PORT" not in os.environ:
+        try:
+            if len(sys.argv) > 1 and sys.argv[1]:
+                port = int(sys.argv[1])
+        except (ValueError, IndexError):
+            port = 3000  # 默认端口
+    
     host = os.environ.get("MCP_HOST", "0.0.0.0")
     
     print(f"启动 MCP Server (HTTP 模式) - {host}:{port}")
