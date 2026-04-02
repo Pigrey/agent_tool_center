@@ -66,7 +66,12 @@ class MCPClient:
         print(f"   Response: {content[:200]}...")
         if "data:" in content:
             import json
-            data_line = [l for l in content.split('\n') if l.startswith('data:')][0]
+            data_lines = [l for l in content.split('\n') if l.startswith('data:')]
+            if data_lines:  # 确保列表不为空
+                data = json.loads(data_lines[0][5:])
+                return data.get("result", {})
+            else:
+                print("   警告：响应中没有 data: 行")
             data = json.loads(data_line[5:])
             return data.get("result", {})
         return {}
@@ -133,9 +138,13 @@ class MCPClient:
         content = response.text
         if "data:" in content:
             import json
-            data_line = [l for l in content.split('\n') if l.startswith('data:')][0]
-            data = json.loads(data_line[5:])
-            return data.get("result", {})
+            data_lines = [l for l in content.split('\n') if l.startswith('data:')]
+            if data_lines:  # 确保列表不为空
+                data = json.loads(data_lines[0][5:])
+                return data.get("result", {})
+            else:
+                print("   警告：响应中没有 data: 行")
+                return {}
         return {}
 
     async def close(self):
