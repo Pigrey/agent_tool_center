@@ -91,12 +91,15 @@ def test_connection(host="localhost", port=3000, path="/mcp"):
             content = response.text
             if "data:" in content:
                 import json
-                data_line = [l for l in content.split('\n') if l.startswith('data:')][0]
-                data = json.loads(data_line[5:])
-                tools = data.get("result", {}).get("tools", [])
-                print(f"   可用工具：{len(tools)} 个")
-                for tool in tools:
-                    print(f"      - {tool['name']}")
+                data_lines = [l for l in content.split('\n') if l.startswith('data:')]
+                if data_lines:  # 确保列表不为空
+                    data = json.loads(data_lines[0][5:])
+                    tools = data.get("result", {}).get("tools", [])
+                    print(f"   可用工具：{len(tools)} 个")
+                    for tool in tools:
+                        print(f"      - {tool['name']}")
+                else:
+                    print("   警告：响应中没有 data: 行")
             print()
             
             # 3. 测试工具调用

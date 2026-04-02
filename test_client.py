@@ -96,9 +96,13 @@ class MCPClient:
         content = response.text
         if "data:" in content:
             import json
-            data_line = [l for l in content.split('\n') if l.startswith('data:')][0]
-            data = json.loads(data_line[5:])
-            return data.get("result", {}).get("tools", [])
+            data_lines = [l for l in content.split('\n') if l.startswith('data:')]
+            if data_lines:  # 确保列表不为空
+                data = json.loads(data_lines[0][5:])
+                return data.get("result", {}).get("tools", [])
+            else:
+                print("   警告：响应中没有 data: 行")
+                return []
         return []
 
     async def call_tool(self, name: str, arguments: dict = None) -> dict:
